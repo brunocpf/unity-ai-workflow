@@ -60,7 +60,7 @@ namespace Workflow.Examples.UI
         {
             Destroy(element); // Safe even when Unity rebinds without our expected unbind sequence.
             var binding = new InventoryBinding(
-                (InventorySlotViewModel)_list.itemsSource[index],
+                (InventorySlotViewModel)_list.itemsSource![index]!,
                 (InventorySlot)element);
             _bindings.Add(element, binding);
         }

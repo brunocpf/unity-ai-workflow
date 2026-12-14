@@ -2,7 +2,7 @@
 
 **Selected solution: instance-owned services/resources; explicit lifecycle callbacks for the static UI bridge.** AutoStaticsCleanup is optional for independent simple Unity-side fields, not the mixed runtime/authoring registry. For the selected 6.7 API, mark the manually managed UiTemplates and AuthoringUiTemplates bridge classes with `Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup`; their explicit callbacks remain responsible for reset and event cleanup. This records ownership for the lifecycle analyzer, not a blanket suppression for arbitrary statics. Never combine reset mechanisms on a field or add Unity attributes to Core/Application/Presentation.
 
-Baseline: domain reload disabled, scene reload enabled. New Unity 6.6 projects default to this; inspect existing projects. No-scene-reload is a separately tested profile. Static constructors/initializers and InitializeOnLoad are not per-Play initialization. [6.6 release](https://discussions.unity.com/t/unity-6-6-is-now-available/1735357), [AutoStaticsCleanup](https://docs.unity3d.com/6000.7/Documentation/ScriptReference/Unity.Scripting.LifecycleManagement.AutoStaticsCleanupAttribute.html).
+Baseline: domain reload disabled, scene reload enabled. New projects default to this from Unity 6.6 on; inspect existing projects. No-scene-reload is a separately tested profile. Static constructors/initializers and InitializeOnLoad are not per-Play initialization. [6.6 release](https://discussions.unity.com/t/unity-6-6-is-now-available/1735357), [AutoStaticsCleanup](https://docs.unity3d.com/6000.7/Documentation/ScriptReference/Unity.Scripting.LifecycleManagement.AutoStaticsCleanupAttribute.html).
 
 ## Host and cleanup
 
@@ -18,7 +18,7 @@ Keep the authoring resolver separate from runtime context. Clear runtime context
 
 Construction scopes are main-thread-only and synchronous. Use a session token plus monotonic scope IDs/depth to reject stale, copied/double-disposed or out-of-order scopes without restoring old context. Keep essential checks in players; format diagnostics only on failure. Ref structs alone do not ensure correct disposal. No scopes across awaits or Play transitions.
 
-AutoStaticsCleanup restores annotated members; readonly collections are cleared, not repopulated. Do not annotate a lookup table expecting entries to survive. For future CoreCLR upgrades, audit references that retain old code/assets and use the documented lifecycle APIs; roadmap dates aren't compatibility guarantees.
+AutoStaticsCleanup restores annotated members; readonly collections are cleared, not repopulated. Do not annotate a lookup table expecting entries to survive. On Unity 7 (CoreCLR), audit references that retain old code/assets and use the documented lifecycle APIs; roadmap dates aren't compatibility guarantees.
 
 ## Testing
 

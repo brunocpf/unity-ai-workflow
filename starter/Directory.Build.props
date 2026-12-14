@@ -1,7 +1,7 @@
 <Project>
   <!-- Copy to tooling/dotnet/, not the Unity project root. Pin its SDK in global.json. -->
   <PropertyGroup>
-    <LangVersion Condition="'$(LangVersion)' == ''">9.0</LangVersion>
+    <LangVersion Condition="'$(LangVersion)' == ''">14.0</LangVersion>
     <Nullable>enable</Nullable>
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
     <EnforceCodeStyleInBuild>true</EnforceCodeStyleInBuild>

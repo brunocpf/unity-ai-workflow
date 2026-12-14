@@ -1,6 +1,6 @@
 # Unity AI workflow kit
 
-Opinionated architecture for long-lived Unity projects built with AI agents: modular boundaries, MVVM, scoped composition, and code quality tooling (EditorConfig, analyzers, a pre-commit hook and CI), with source examples and task skills. Reference Editor: **Unity 6000.7.0b3**; **Unity 7** (7000.0.0b1 or later) is supported through the C# 14 profile. CLI versions are chosen per project; see [toolchain](references/toolchain.md#cli).
+Opinionated architecture for long-lived Unity projects built with AI agents: modular boundaries, MVVM, scoped composition, and code quality tooling (EditorConfig, analyzers, a pre-commit hook and CI), with source examples and task skills. Built for **Unity 7** (7000.0.0b1 or later, C# 14), with **Unity 6.7 LTS** supported through a C# 9 profile. CLI versions are chosen per project; see [toolchain](references/toolchain.md#cli).
 
 ## Install globally (recommended)
 

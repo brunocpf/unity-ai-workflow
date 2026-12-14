@@ -12,7 +12,7 @@ Game/                                # Git + Unity project root
   .vscode/                           # Tracked settings, recommendations and regeneration task
   .agents/skills/                     # Kit task skills (installed) and project skills
   .unity-workflow/                    # Installed kit version and file hashes
-  global.json                        # Pinned dotnet CLI SDK; not Unity language configuration
+  global.json                        # dotnet SDK pin (Unity 7 writes it); not Unity language configuration
   .config/dotnet-tools.json           # Pinned local Husky.NET and tooling
   .husky/                            # Check-only hooks; LFS integration preserved
   .github/workflows/                  # Or chosen provider, not several unused ones

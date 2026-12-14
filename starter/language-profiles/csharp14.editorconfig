@@ -1,5 +1,4 @@
-# Merge into the root owned-code section only after selecting the validated modern profile.
-# Replace the block_scoped namespace line. A ":warning" suffix alone is not enforced by builds or
+# C# 14 rules; scaffold appends them in place of the Unity 6 namespace rule. A ":warning" suffix alone is not enforced by builds or
 # dotnet format, so the matching IDE diagnostics below are set explicitly (warnings fail builds).
 [{Assets/Game,tooling}/**/*.cs]
 csharp_style_namespace_declarations = file_scoped:warning
