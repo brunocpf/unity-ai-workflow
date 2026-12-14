@@ -31,7 +31,7 @@ Do not require event sourcing, a mediator, generic repositories or a global even
 
 ## Language and enforcement
 
-Temporary compatibility profile: C#9 / netstandard2.1 with block namespaces. The modern profile adopts C#14 as soon as the selected Unity build supports it. Both enable nullable in all owned code via per-asmdef csc.rsp and SDK settings. Modern SDKs do not change Unity's language/API support. Check records/init, newer syntax, reflection and generated code against the compiler, serialization and AOT before relying on them. [Toolchain](toolchain.md) owns future CoreCLR/C#14 migration and analyzer configuration.
+Unity 6 uses the compatibility profile: C# 9 / netstandard2.1 with block namespaces. Unity 7 (beta 1 or later) uses the modern profile: C# 14 / .NET 10. Both enable nullable in all owned code via per-asmdef csc.rsp and SDK settings. Modern SDKs do not change Unity's language/API support. Check records/init, newer syntax, reflection and generated code against the compiler, serialization and AOT before relying on them. [Toolchain](toolchain.md) owns future CoreCLR/C#14 migration and analyzer configuration.
 
 Prefer immutable snapshots and explicit ownership. Interfaces live at module/provider/test substitution boundaries; do not mirror every concrete class mechanically. Select allocations/LINQ based on frequency and measurement. Domain time/RNG are explicit inputs when repeatability matters; a seed does not make Unity physics deterministic.
 

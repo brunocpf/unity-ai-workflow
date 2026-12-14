@@ -21,7 +21,7 @@ Run `python3 tooling/quality/check.py` from the project root (`python` on Window
 The script:
 
 1. Finds owned C# under Assets/Game and tooling (skipping `.g.cs`/`.generated.cs`).
-2. Reads each owned project's compile items and settings through MSBuild, and fails if nullable, language version or warnings-as-errors differ from tooling/ide/owned-projects.json.
+2. Reads each owned project's compile items and settings through MSBuild, and fails if nullable, language version or warnings-as-errors differ from tooling/ide/owned-projects.json. For Unity 7's `*.gen.csproj` it checks nullable and warnings-as-errors in Unity's compiler response files instead.
 3. Fails if an owned file isn't compiled by any project. Pure Core/Application/Presentation files must be in both the Unity and SDK projects; tooling files must be in an SDK project.
 4. Runs CodeOrganization on the files.
 5. Runs `dotnet format --verify-no-changes` against the Unity and SDK solutions, passing individual repository-relative file paths. (Directory filters and absolute paths can silently match nothing in `dotnet format`.)

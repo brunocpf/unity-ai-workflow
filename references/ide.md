@@ -16,7 +16,7 @@ The hook supplies Nullable, LangVersion, RootNamespace and TreatWarningsAsErrors
 
 | Context | Settings come from |
 |---|---|
-| Unity Editor/player | Per-asmdef csc.rsp and analyzer arguments |
+| Unity Editor/player | Per-asmdef csc.rsp and analyzer arguments (on Unity 7, MSBuild projects `*.gen.csproj` generated beside each asmdef) |
 | Pure .NET projects | Hand-maintained projects + tooling/dotnet/Directory.Build.props |
 | Unity IDE projects | Regeneration hook + tooling/ide/owned-projects.json |
 

@@ -356,6 +356,9 @@ SCAFFOLD_NEXT = [
 ]
 CSHARP14_NEXT = 'Adopt docs/standards/starter/language-profiles/csharp14.editorconfig into the owned-code section of .editorconfig.'
 
+UNITY7_NEXT = ('Unity 7: remove -analyzerconfig from any existing csc.rsp, and commit the global.json the Editor writes '
+               'instead of pinning the SDK by hand.')
+
 # The checker is written as C# 9 with one block namespace; later profiles get the file-scoped form (ORG006).
 FILE_SCOPED_STARTERS = ('tooling/quality/CodeOrganization/Program.cs',)
 
@@ -369,6 +372,13 @@ def file_scoped(source):
         raise InstallError('Starter namespace layout changed; update file_scoped()')
     body = [line[4:] if line.startswith('    ') else line for line in lines[start + 2:end]]
     return '\n'.join(lines[:start] + [lines[start] + ';', ''] + body + lines[end + 1:]).encode()
+
+
+def editor_major(root):
+    # Unity 7 (7000.x) compiles through MSBuild; None when the project has no Editor version yet.
+    raw = read(root, 'ProjectSettings/ProjectVersion.txt')
+    match = re.search(rb'^m_EditorVersion: (\d+)\.', raw or b'', re.MULTILINE)
+    return int(match.group(1)) if match else None
 
 
 def project_profile(root):
@@ -395,7 +405,8 @@ def scaffold(root, profile=None, dry_run=False):
     if profile and existing and profile != existing:
         raise InstallError(f'The project uses the {existing} profile (tooling/ide/owned-projects.json); rerun with '
                            f'--profile {existing}, or switch profiles by hand as language-profiles.md describes')
-    profile = profile or existing or 'csharp9'
+    unity7 = (editor_major(root) or 0) >= 7000
+    profile = profile or existing or ('csharp14' if unity7 else 'csharp9')
     starter = root / 'docs/standards/starter'
     rsp, language = PROFILES[profile]
     plan = {}
@@ -416,9 +427,14 @@ def scaffold(root, profile=None, dry_run=False):
             plan[relative] = file_scoped(plan[relative])
     owned = root / 'Assets/Game'
     for asmdef in sorted(owned.rglob('*.asmdef')) if owned.is_dir() else []:
-        plan[(asmdef.parent / 'csc.rsp').relative_to(root).as_posix()] = (starter / rsp).read_bytes()
+        options = (starter / rsp).read_bytes()
+        if unity7:
+            # MSBuild already includes .editorconfig; naming it again fails the compile (CS8700).
+            options = b''.join(line for line in options.splitlines(keepends=True)
+                               if not line.startswith(b'-analyzerconfig:'))
+        plan[(asmdef.parent / 'csc.rsp').relative_to(root).as_posix()] = options
 
-    next_steps = SCAFFOLD_NEXT + ([CSHARP14_NEXT] if profile == 'csharp14' else [])
+    next_steps = SCAFFOLD_NEXT + ([CSHARP14_NEXT] if profile == 'csharp14' else []) + ([UNITY7_NEXT] if unity7 else [])
     result = {'operation': 'scaffold', 'dry_run': dry_run, 'profile': profile,
               'written': [], 'unchanged': [], 'merge': [], 'failed': {}, 'next_steps': next_steps}
     writes = {}
