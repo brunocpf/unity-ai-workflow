@@ -244,8 +244,8 @@ class InstallationTests(unittest.TestCase):
             self.assertTrue((self.target / path).is_file(), path)
         if os.name != 'nt':  # Windows has no POSIX execute bit; Git records it separately.
             self.assertTrue((self.target / '.husky/pre-commit').stat().st_mode & 0o100)
-        self.assertIn('-langversion:9.0', (self.target / 'Assets/Game/Core/csc.rsp').read_text())
-        self.assertIn('namespace Workflow.Tooling\n{',
+        self.assertEqual('-nullable:enable\n-warnaserror+\n', (self.target / 'Assets/Game/Core/csc.rsp').read_text())
+        self.assertIn('namespace Workflow.Tooling;',
                       (self.target / 'tooling/quality/CodeOrganization/Program.cs').read_text())
         again = installer.scaffold(self.target)
         self.assertEqual([], again['written'])
@@ -260,7 +260,7 @@ class InstallationTests(unittest.TestCase):
         self.assertIn('Assets/Game/Core/csc.rsp', plan['written'])
         self.assertEqual(before, self.snapshot())
         installer.scaffold(self.target, 'csharp14')
-        self.assertIn('-langversion:14.0', (self.target / 'Assets/Game/Core/csc.rsp').read_text())
+        self.assertEqual('-nullable:enable\n-warnaserror+\n', (self.target / 'Assets/Game/Core/csc.rsp').read_text())
         self.assertIn('>14.0</LangVersion>', (self.target / 'tooling/dotnet/Directory.Build.props').read_text())
         self.assertIn('"14.0"', (self.target / 'tooling/ide/owned-projects.json').read_text())
         # The checker itself must pass ORG006/IDE0161 under the file-scoped profile.
@@ -268,6 +268,33 @@ class InstallationTests(unittest.TestCase):
         self.assertIn('namespace Workflow.Tooling;\n\ninternal static class Program\n{\n    //', checker)
         self.assertNotIn('\n        private static int Main', checker)
         self.assertTrue(checker.endswith('}\n'))
+
+    def test_scaffold_follows_the_editor_version(self):
+        self.run_install()
+        (self.target / 'Assets/Game/Core').mkdir(parents=True)
+        (self.target / 'Assets/Game/Core/Game.Core.asmdef').write_text('{}')
+        (self.target / 'ProjectSettings').mkdir()
+        version = self.target / 'ProjectSettings/ProjectVersion.txt'
+        response = self.target / 'Assets/Game/Core/csc.rsp'
+        version.write_text('m_EditorVersion: 7000.0.0b1\n')
+        self.assertEqual('csharp14', installer.scaffold(self.target, dry_run=True)['profile'])
+        installer.scaffold(self.target, 'csharp9')
+        self.assertEqual('-nullable:enable\n-warnaserror+\n-langversion:9.0\n', response.read_text())
+        self.assertIn(f'"{self.target.name}.slnx"', (self.target / 'tooling/quality/coverage.json').read_text())
+        version.write_text('m_EditorVersion: 6000.7.0b3\n')
+        self.assertIn('Assets/Game/Core/csc.rsp', installer.scaffold(self.target)['merge'])
+
+    def test_scaffold_unity6_uses_the_compatibility_profile(self):
+        self.run_install()
+        (self.target / 'Assets/Game/Core').mkdir(parents=True)
+        (self.target / 'Assets/Game/Core/Game.Core.asmdef').write_text('{}')
+        (self.target / 'ProjectSettings').mkdir()
+        (self.target / 'ProjectSettings/ProjectVersion.txt').write_text('m_EditorVersion: 6000.7.0b3\n')
+        self.assertEqual('csharp9', installer.scaffold(self.target)['profile'])
+        self.assertIn('-analyzerconfig:.editorconfig', (self.target / 'Assets/Game/Core/csc.rsp').read_text())
+        self.assertIn('>9.0</LangVersion>', (self.target / 'tooling/dotnet/Directory.Build.props').read_text())
+        self.assertIn('block_scoped', (self.target / '.editorconfig').read_text())
+        self.assertIn('"Game.slnx"', (self.target / 'tooling/quality/coverage.json').read_text())
 
     def test_scaffold_reports_unwritable_files_and_continues(self):
         self.run_install()
@@ -300,8 +327,10 @@ class InstallationTests(unittest.TestCase):
         result = installer.scaffold(self.target)
         self.assertEqual('csharp14', result['profile'])
         self.assertEqual(['Assets/Game/Application/csc.rsp'], result['written'])
-        self.assertIn('-langversion:14.0', (self.target / 'Assets/Game/Application/csc.rsp').read_text())
-        self.assertTrue(any('csharp14.editorconfig' in step for step in result['next_steps']))
+        self.assertIn('-nullable:enable', (self.target / 'Assets/Game/Application/csc.rsp').read_text())
+        rules = (self.target / '.editorconfig').read_text()
+        self.assertNotIn('block_scoped', rules)
+        self.assertIn('file_scoped:warning', rules)
         with self.assertRaises(installer.InstallError):
             installer.scaffold(self.target, 'csharp9')
 

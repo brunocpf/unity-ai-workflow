@@ -346,15 +346,20 @@ SCAFFOLD = {
     'tooling/quality/': 'quality/',
 }
 EXECUTABLE = {'.husky/pre-commit'}
-PROFILES = {'csharp9': ('csc.rsp', '9.0'), 'csharp14': ('language-profiles/csharp14.rsp', '14.0')}
+# csharp14 (Unity 7) is what the starter files contain; csharp9 (Unity 6) rewrites them.
+PROFILES = {'csharp9': ('language-profiles/csharp9.rsp', '9.0'), 'csharp14': ('csc.rsp', '14.0')}
 SCAFFOLD_NEXT = [
     'Replace the Game.* names in tooling/ide/owned-projects.json and tooling/quality/coverage.json with the real assemblies and solutions.',
-    'Pin a .NET 10 SDK in global.json, create tooling/dotnet/Game.sln with the pure projects, then run: dotnet tool restore && dotnet husky install.',
+    'Create tooling/dotnet/Game.sln with the pure projects, then run: dotnet tool restore && dotnet husky install.',
     'Run git lfs install --local once the repository exists.',
     'Rerun scaffold after adding owned asmdefs under Assets/Game; it adds the missing csc.rsp files with the profile in tooling/ide/owned-projects.json.',
     'On Windows, mark the hook executable for Git: git update-index --chmod=+x .husky/pre-commit.',
 ]
-CSHARP14_NEXT = 'Adopt docs/standards/starter/language-profiles/csharp14.editorconfig into the owned-code section of .editorconfig.'
+CSHARP9_NEXT = 'Unity 6: pin a .NET 10 SDK in global.json.'
+EDITORCONFIG_OVERLAY = 'language-profiles/csharp14.editorconfig'
+
+UNITY7_NEXT = ('Unity 7: remove -analyzerconfig from any existing csc.rsp, and commit the global.json the Editor writes '
+               'instead of pinning the SDK by hand.')
 
 # The checker is written as C# 9 with one block namespace; later profiles get the file-scoped form (ORG006).
 FILE_SCOPED_STARTERS = ('tooling/quality/CodeOrganization/Program.cs',)
@@ -369,6 +374,13 @@ def file_scoped(source):
         raise InstallError('Starter namespace layout changed; update file_scoped()')
     body = [line[4:] if line.startswith('    ') else line for line in lines[start + 2:end]]
     return '\n'.join(lines[:start] + [lines[start] + ';', ''] + body + lines[end + 1:]).encode()
+
+
+def editor_major(root):
+    # Unity 7 (7000.x) compiles through MSBuild; None when the project has no Editor version yet.
+    raw = read(root, 'ProjectSettings/ProjectVersion.txt')
+    match = re.search(rb'^m_EditorVersion: (\d+)\.', raw or b'', re.MULTILINE)
+    return int(match.group(1)) if match else None
 
 
 def project_profile(root):
@@ -395,7 +407,9 @@ def scaffold(root, profile=None, dry_run=False):
     if profile and existing and profile != existing:
         raise InstallError(f'The project uses the {existing} profile (tooling/ide/owned-projects.json); rerun with '
                            f'--profile {existing}, or switch profiles by hand as language-profiles.md describes')
-    profile = profile or existing or 'csharp9'
+    unity7 = (editor_major(root) or 0) >= 7000
+    major = editor_major(root)
+    profile = profile or existing or ('csharp9' if major is not None and major < 7000 else 'csharp14')
     starter = root / 'docs/standards/starter'
     rsp, language = PROFILES[profile]
     plan = {}
@@ -407,18 +421,31 @@ def scaffold(root, profile=None, dry_run=False):
                     plan[destination + p.relative_to(base).as_posix()] = p.read_bytes()
         else:
             plan[destination] = (starter / source).read_bytes()
-    if language != '9.0':
+    if language == '9.0':
         plan['tooling/dotnet/Directory.Build.props'] = plan['tooling/dotnet/Directory.Build.props'].replace(
-            b'>9.0</LangVersion>', f'>{language}</LangVersion>'.encode())
+            b'>14.0</LangVersion>', b'>9.0</LangVersion>')
         plan['tooling/ide/owned-projects.json'] = plan['tooling/ide/owned-projects.json'].replace(
-            b'"languageVersion": "9.0"', f'"languageVersion": "{language}"'.encode())
+            b'"languageVersion": "14.0"', b'"languageVersion": "9.0"')
+    else:
+        overlay = (starter / EDITORCONFIG_OVERLAY).read_bytes()
+        plan['.editorconfig'] = re.sub(rb'(?m)^csharp_style_namespace_declarations = block_scoped[^\n]*\n', b'',
+                                       plan['.editorconfig']) + b'\n' + overlay
         for relative in FILE_SCOPED_STARTERS:
             plan[relative] = file_scoped(plan[relative])
+    if unity7:
+        # Unity 7 names the root solution after the project folder.
+        for relative in ('tooling/quality/coverage.json', '.vscode/settings.json'):
+            plan[relative] = plan[relative].replace(b'"Game.slnx"', json.dumps(root.name + '.slnx').encode())
     owned = root / 'Assets/Game'
     for asmdef in sorted(owned.rglob('*.asmdef')) if owned.is_dir() else []:
-        plan[(asmdef.parent / 'csc.rsp').relative_to(root).as_posix()] = (starter / rsp).read_bytes()
+        options = (starter / rsp).read_bytes()
+        if unity7:
+            # MSBuild already includes .editorconfig; naming it again fails the compile (CS8700).
+            options = b''.join(line for line in options.splitlines(keepends=True)
+                               if not line.startswith(b'-analyzerconfig:'))
+        plan[(asmdef.parent / 'csc.rsp').relative_to(root).as_posix()] = options
 
-    next_steps = SCAFFOLD_NEXT + ([CSHARP14_NEXT] if profile == 'csharp14' else [])
+    next_steps = SCAFFOLD_NEXT + ([UNITY7_NEXT] if unity7 else []) + ([CSHARP9_NEXT] if profile == 'csharp9' else [])
     result = {'operation': 'scaffold', 'dry_run': dry_run, 'profile': profile,
               'written': [], 'unchanged': [], 'merge': [], 'failed': {}, 'next_steps': next_steps}
     writes = {}

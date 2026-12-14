@@ -1,6 +1,6 @@
 # UI Toolkit capabilities
 
-Reference Editor **6000.7.0b3** (beta). Use PanelRenderer for this modern UI profile; isolate older UIDocument support. Check new features in UI Builder and a player build, not just that the API compiles.
+Researched on Editor 6000.7.0b3 (beta); recheck on the project's Editor. Use PanelRenderer for this modern UI profile; isolate older UIDocument support. Check new features in UI Builder and a player build, not just that the API compiles.
 
 ## Modern feature routing
 

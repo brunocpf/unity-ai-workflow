@@ -6,7 +6,7 @@
 
 | Profile | Default |
 |---|---|
-| Unity 6.7 | Built-in **Localization Runtime**, namespace `Unity.Localization`, with Resource Table Collections for strings/assets. Use native UITK localization bindings for authored labels. |
+| Unity 7 and 6.7 | Built-in **Localization Runtime**, namespace `Unity.Localization`, with Resource Table Collections for strings/assets. Use native UITK localization bindings for authored labels. |
 | Older Editor/profile | Pin a compatible `com.unity.localization` release; package 1.5 uses `UnityEngine.Localization`, separate String/Asset Tables and different settings/provider APIs. Follow that version's documentation. |
 | Addressables or translation exchange required | For native 6.7, use `com.unity.localization` 2.0 for Addressables and the documented CSV/XLIFF import/export integration. Don't add it just to localize a label. |
 

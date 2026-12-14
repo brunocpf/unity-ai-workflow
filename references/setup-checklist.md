@@ -16,12 +16,12 @@ python3 <kit>/install.py check --target <game>
 python3 <kit>/install.py scaffold --target <game> --profile csharp9
 ```
 
-`scaffold` places the EditorConfig, Git files, Husky hook, VS Code settings and the tooling/dotnet, tooling/ide and tooling/quality folders. Merge anything it lists under `merge` by hand. Use `--profile csharp14` only when the pinned Editor supports it ([language profiles](language-profiles.md)), then adopt its EditorConfig overlay as `next_steps` says.
+`scaffold` places the EditorConfig, Git files, Husky hook, VS Code settings and the tooling/dotnet, tooling/ide and tooling/quality folders. Merge anything it lists under `merge` by hand. It picks the [language profile](language-profiles.md) from ProjectSettings/ProjectVersion.txt: C# 14 unless the project is on Unity 6.
 
 ## 3. Unity project and pins
 
 - With a Unity CLI, create the project through it ([CLI rules](toolchain.md#cli)). Without one, write ProjectSettings/ProjectVersion.txt with the chosen pin and Packages/manifest.json with real package ids.
-- Record the Editor, CLI, render pipeline and .NET SDK in docs/architecture.md. A shipping project needs a production Unity release, not a beta.
+- Record the Editor, CLI, render pipeline and .NET SDK in docs/architecture.md. Start on Unity 7; a game that has to ship before Unity 7 has a production release uses 6.7 LTS.
 - Dependencies for setup: Input System, Unity Test Framework and the localization implementation, plus R3, UniTask and VContainer once code uses them. Open [dependencies](dependencies.md) only to choose beyond that.
 
 ## 4. Assemblies
@@ -43,8 +43,8 @@ Create only the assemblies setup uses; add the rest with the first feature that 
 
 ## 5. Pure SDK build and hooks
 
-- Pin a .NET 10 SDK in root global.json. Create tooling/dotnet/Game.sln with SDK projects that compile the same Core/Application/Presentation sources plus a test project, and add tooling/quality/CodeOrganization.
-- Run `dotnet tool restore`, `dotnet husky install` and `git lfs install --local` when those tools exist; otherwise list them in README.md. Details: [developer tooling](developer-tooling.md), [IDE setup](ide.md) (the regeneration hook goes into Game.Editor).
+- Root global.json: Unity 7 writes it on first open, so commit that; on Unity 6, pin a .NET 10 SDK. Create tooling/dotnet/Game.sln with SDK projects that compile the same Core/Application/Presentation sources plus a test project (net10.0; netstandard2.1 on Unity 6), and add tooling/quality/CodeOrganization.
+- Run `dotnet tool restore`, `dotnet husky install` and `git lfs install --local` when those tools exist; otherwise list them in README.md. Details: [developer tooling](developer-tooling.md), [IDE setup](ide.md) (on Unity 6 the regeneration hook goes into Game.Editor).
 
 ## 6. Startup scene and documents
 

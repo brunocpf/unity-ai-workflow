@@ -21,6 +21,11 @@
 /.vs/
 /.idea/
 
+# Unity 7: projects the Editor's MSBuild compile generates, and its machine-specific package source.
+*.gen.csproj
+*.gen.props
+/NuGet.config
+
 # Hand-maintained .NET harness outputs.
 /tooling/**/bin/
 /tooling/**/obj/

@@ -54,10 +54,18 @@ def main():
                       '-getProperty:Nullable,LangVersion,RootNamespace,TreatWarningsAsErrors'], project.name)
         data = json.loads(output)
         properties = data['Properties']
-        for key, expected in [('Nullable', profile['nullable']), ('LangVersion', profile['languageVersion']),
-                              ('TreatWarningsAsErrors', 'true')]:
-            if properties.get(key) != expected:
-                raise RuntimeError(f'{project.name}: {key}={properties.get(key)!r}; expected {expected!r}.')
+        if project.name.endswith('.gen.csproj'):
+            # Unity passes csc.rsp to the compiler through a response file, not through MSBuild properties.
+            responses = root / 'Library/MSBuild/ResponseFiles' / (project.name.removesuffix('.gen.csproj') + '.rsp')
+            options = responses.read_text(encoding='utf-8-sig').splitlines() if responses.is_file() else []
+            missing = [flag for flag in (f"-nullable:{profile['nullable']}", '-warnaserror+') if flag not in options]
+            if missing:
+                raise RuntimeError(f'{project.name}: {responses.name} lacks {", ".join(missing)}.')
+        else:
+            for key, expected in [('Nullable', profile['nullable']), ('LangVersion', profile['languageVersion']),
+                                  ('TreatWarningsAsErrors', 'true')]:
+                if properties.get(key) != expected:
+                    raise RuntimeError(f'{project.name}: {key}={properties.get(key)!r}; expected {expected!r}.')
         if namespace is not None and properties.get('RootNamespace') != namespace:
             raise RuntimeError(f'{project.name}: RootNamespace does not match tooling/ide/owned-projects.json.')
         return {Path(item['FullPath']).resolve() for item in data['Items']['Compile']}
@@ -73,9 +81,11 @@ def main():
     unity_projects = solution_projects(unity_solution)
     unity_files = set()
     for entry in profile['projects']:
-        project = root / (entry['name'] + '.csproj')
-        if project not in unity_projects:
-            raise RuntimeError(f'{project.name} is missing from {unity_solution.name}.')
+        # Unity's MSBuild compile writes <name>.gen.csproj beside each asmdef.
+        names = {entry['name'] + '.csproj', entry['name'] + '.gen.csproj'}
+        project = next((path for path in unity_projects if path.name in names), None)
+        if project is None:
+            raise RuntimeError(f"{entry['name']} is missing from {unity_solution.name}.")
         unity_files |= compile_items(project, entry['rootNamespace'])
     sdk_solution = root / config['sdkSolution']
     sdk_files = set()

@@ -9,7 +9,7 @@ These SDK projects compile the examples outside Unity so they stay buildable, an
 
 Compiling against Unity's assemblies catches API mistakes; it doesn't run Unity import, source generators or rendering. Try the examples in a project before relying on them. The console test programs aren't NUnit; port the cases you need into the project's test assemblies.
 
-The examples use C# 9 for compatibility. Run the projects in a scratch copy of `examples/` to keep build output out of the kit:
+The projects build as Unity 7 (.NET 10, C# 14). Add `-p:UnityProfile=6` to check the Unity 6.7 LTS language level, and keep the example sources valid C# 9 so both pass. Run the projects in a scratch copy of `examples/` to keep build output out of the kit:
 
 ```sh
 dotnet build Build/ApiCheck/ApiCheck.csproj -p:RestoreLockedMode=true -p:UnityManagedDir="/path/to/Editor/Managed/UnityEngine"
@@ -26,4 +26,4 @@ dotnet build Build/LitMotionCheck/LitMotionCheck.csproj -p:RestoreLockedMode=tru
 
 This references the project's existing package; it neither installs nor redistributes LitMotion.
 
-On macOS, UnityManagedDir is `/Applications/Unity/Hub/Editor/<version>/Unity.app/Contents/Resources/Scripting/Managed/UnityEngine`. Other installations may differ; look for `UnityEngine.UIElementsModule.dll`. The .NET 10 SDK is only needed for these projects; it doesn't change the Unity project's C# version.
+On macOS, UnityManagedDir is `/Applications/Unity/Hub/Editor/<version>/Unity.app/Contents/Resources/Scripting/Managed/UnityEngine`. Other installations may differ; look for `UnityEngine.UIElementsModule.dll`. These projects need the .NET 10 SDK.

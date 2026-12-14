@@ -1,6 +1,6 @@
 # Source examples
 
-Read only the row needed for a task. These use the temporary C#9 compatibility profile with nullable enabled; they're source to adapt, not a Unity project. The [build projects](Build/README.md) keep them compiling outside Unity. The authoritative design remains [construction](../references/ui-construction.md), [binding](../references/ui-binding.md), [lifecycle](../references/lifecycle.md) and [USS](../references/ui-styling.md).
+Read only the row needed for a task. These compile under both the C# 14 (Unity 7) and C# 9 (Unity 6.7) profiles with nullable enabled, so they use C# 9 syntax; they're source to adapt, not a Unity project. The [build projects](Build/README.md) keep them compiling outside Unity. The authoritative design remains [construction](../references/ui-construction.md), [binding](../references/ui-binding.md), [lifecycle](../references/lifecycle.md) and [USS](../references/ui-styling.md).
 
 | Need | Source |
 |---|---|

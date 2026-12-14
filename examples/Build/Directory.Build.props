@@ -1,0 +1,12 @@
+<Project>
+  <!-- Unity 7 by default; pass -p:UnityProfile=6 for the Unity 6.7 LTS language level. -->
+  <PropertyGroup>
+    <UnityTargetFramework>net10.0</UnityTargetFramework>
+    <UnityLangVersion>14.0</UnityLangVersion>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(UnityProfile)' == '6'">
+    <UnityTargetFramework>netstandard2.1</UnityTargetFramework>
+    <UnityLangVersion>9.0</UnityLangVersion>
+    <NuGetLockFilePath>$(MSBuildProjectDirectory)/packages.unity6.lock.json</NuGetLockFilePath>
+  </PropertyGroup>
+</Project>

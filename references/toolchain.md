@@ -1,10 +1,10 @@
 # Toolchain and compatibility
 
-Reference Editor: **6000.7.0b3**. Keep production, 6.7 UITK evaluation and future Unity 7 profiles separate. ProjectVersion.txt and packages-lock.json are the authority for resolved versions; the reference Editor is not an automatic choice for shipping games.
+Reference Editor: **Unity 7 (7000.0.0b1)**, with **Unity 6.7 LTS** as the fallback for games that ship before Unity 7 has a production release. Unity 7 differs in how it builds ([language profiles](language-profiles.md#unity-7-build-differences)). The UI examples were authored against 6000.7.0b3. ProjectVersion.txt and packages-lock.json are the authority for resolved versions; the reference Editor is not an automatic choice for shipping games.
 
 Record the Editor version and modules, CLI version, Pipeline package, render pipeline, test/analyzer packages, .NET SDK and any experimental UI flags in docs/architecture.md. Don't float latest/lts, Git main or CI installer channels.
 
-Unity 6.7's documented language baseline is C# 9. A CoreCLR player or newer host SDK doesn't provide C# 14. C# 9 is temporary; [language profiles](language-profiles.md) covers the C# 14 transition. Adopt modern syntax incrementally; compiler support, APIs, serialization, AOT and Burst compatibility are separate concerns. Candidate features: file-scoped namespaces/collection expressions; pure DTO records/init/required; small-service primary constructors; C# 14 extension members, field properties and span conversions; partial events/constructors only for justified generators. [Unity compiler](https://docs.unity3d.com/6000.7/Documentation/Manual/csharp-compiler.html), [C# 14](https://learn.microsoft.com/en-us/dotnet/csharp/whats-new/csharp-14).
+Unity 7 compiles C# 14. Unity 6.7's documented baseline is C# 9, and a CoreCLR player or newer host SDK doesn't provide C# 14 there. [Language profiles](language-profiles.md) covers the transition. Adopt modern syntax incrementally; compiler support, APIs, serialization, AOT and Burst compatibility are separate concerns. Candidate features: file-scoped namespaces/collection expressions; pure DTO records/init/required; small-service primary constructors; C# 14 extension members, field properties and span conversions; partial events/constructors only for justified generators. [Unity compiler](https://docs.unity3d.com/6000.7/Documentation/Manual/csharp-compiler.html), [C# 14](https://learn.microsoft.com/en-us/dotnet/csharp/whats-new/csharp-14).
 
 ## Lint
 

@@ -1,4 +1,4 @@
 -nullable:enable
 -warnaserror+
--langversion:14.0
+-langversion:9.0
 -analyzerconfig:.editorconfig
