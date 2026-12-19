@@ -27,6 +27,7 @@ Set the SDK LangVersion and tooling/ide/owned-projects.json languageVersion to 1
 - Generated projects are `*.gen.csproj` beside each asmdef, and the solution is named after the project folder. Ignore `*.gen.csproj`, `*.gen.props` and the root `NuGet.config` (it holds this machine's Editor path).
 - The [IDE regeneration hook](ide.md) is for Unity 6; Unity 7 projects take their settings from csc.rsp.
 - Unity passes csc.rsp options to the compiler through `Library/MSBuild/ResponseFiles`; the quality check reads them there.
+- A player build can rewrite the generated solution without the Editor assemblies, and the quality check then fails with "<assembly> is missing from <solution>". Close Unity, delete `Library/MSBuild` and reopen the project to regenerate it.
 - The Editor writes `global.json` with its SDK and MSBuild SDK versions. Commit it rather than pinning the SDK by hand.
 - An upgrade from a .NET Standard 2.1 Editor can delete its polyfills, and may surface new nullability errors and analyzer findings (CA1510, CA2263) from the newer annotations.
 
